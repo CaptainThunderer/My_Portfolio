@@ -12,6 +12,7 @@ body {
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   overflow-x: clip;
   text-rendering: optimizeLegibility;
+  transition: background-color 0.28s ease, color 0.28s ease;
 }
 
 ::selection {
@@ -41,7 +42,7 @@ body {
 
 /* Subtle static film grain overlay (zero GPU loop) */
 .film-grain {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.55) 0.5px, transparent 0.6px);
+  background-image: radial-gradient(var(--grain-color) 0.5px, transparent 0.6px);
   background-size: 6px 6px;
 }
 

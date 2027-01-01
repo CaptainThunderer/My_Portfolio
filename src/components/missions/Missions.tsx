@@ -12,10 +12,12 @@ import { useSkillHighlight } from "@/providers/SkillHighlightProvider";
 import type { Project, ProjectFilter } from "@/types";
 
 const STATUS_STYLE: Record<Project["statusTone"], string> = {
-  released: "border-emerald-400/70 bg-emerald-500/15 text-emerald-200",
+  released:
+    "border-[var(--status-released-border)] bg-[var(--status-released-bg)] text-[var(--status-released-fg)]",
   active: "border-(--accent-2) bg-(--accent-2-soft) text-(--fg)",
   completed: "border-(--border-strong) bg-(--bg-soft) text-(--fg)",
-  prototype: "border-amber-400/70 bg-amber-500/15 text-amber-200",
+  prototype:
+    "border-[var(--status-prototype-border)] bg-[var(--status-prototype-bg)] text-[var(--status-prototype-fg)]",
 };
 
 const FILTERS: Array<{ id: ProjectFilter; label: string }> = [

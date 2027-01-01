@@ -1,4 +1,5 @@
 "use client";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowDownRight, FileText, Mail, MapPin } from "lucide-react";
@@ -26,7 +27,11 @@ export function Hero() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center opacity-25 mix-blend-screen"
+          className="object-cover object-center transition-opacity duration-300"
+          style={{
+            opacity: "var(--hero-art-opacity)",
+            mixBlendMode: "var(--hero-art-blend)" as CSSProperties["mixBlendMode"],
+          }}
         />
         <div
           className="absolute inset-0"

@@ -126,7 +126,7 @@ export function Contact() {
               aria-live="polite"
               className={`border-l-4 px-3 py-2 text-sm ${
                 state === "sent"
-                  ? "border-emerald-400 bg-emerald-500/10 text-emerald-200"
+                  ? "border-[var(--status-released-border)] bg-[var(--status-released-bg)] text-[var(--status-released-fg)]"
                   : state === "error"
                     ? "border-(--accent) bg-(--accent-soft) text-(--fg)"
                     : "border-(--accent-2) bg-(--accent-2-soft) text-(--fg)"

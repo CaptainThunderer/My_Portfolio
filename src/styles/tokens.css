@@ -5,7 +5,7 @@
   --blue: #1676d2;
   --white: #f3f1eb;
 
-  /* Active theme tokens — default EARTH-616 */
+  /* Active theme tokens — default EARTH-616 (Dark Spider-Verse) */
   --bg: #101116;
   --bg-elevated: #161821;
   --bg-card: #14161f;
@@ -19,38 +19,56 @@
   --accent-2: #1676d2;
   --accent-2-soft: rgba(22, 118, 210, 0.16);
   --accent-soft: rgba(229, 43, 67, 0.16);
-  --glow-1: rgba(229, 43, 67, 0.35);
+  --glow-1: rgba(229, 43, 67, 0.34);
   --glow-2: rgba(22, 118, 210, 0.32);
   --shadow-color: #e52b43;
   --halftone-dot: rgba(22, 118, 210, 0.34);
   --grid-line: rgba(243, 241, 235, 0.045);
-  --header-bg: rgba(16, 17, 22, 0.88);
+  --header-bg: rgba(16, 17, 22, 0.9);
+  --status-released-bg: rgba(16, 185, 129, 0.16);
+  --status-released-border: rgba(52, 211, 153, 0.72);
+  --status-released-fg: #a7f3d0;
+  --status-prototype-bg: rgba(245, 158, 11, 0.16);
+  --status-prototype-border: rgba(251, 191, 36, 0.72);
+  --status-prototype-fg: #fde68a;
+  --hero-art-opacity: 0.25;
+  --hero-art-blend: screen;
+  --grain-color: rgba(255, 255, 255, 0.55);
 }
 
-/* EARTH-42 — Dark crimson and black */
+/* EARTH-42 — Premium Light Mode (Warm Ivory, Deep Charcoal, Spider Red, Electric Blue) */
 :root[data-theme="42"] {
-  --bg: #080507;
-  --bg-elevated: #13090d;
-  --bg-card: #11080c;
-  --bg-soft: #1e0e14;
-  --fg: #f3ebe8;
-  --fg-muted: #c2aeb3;
-  --border: rgba(243, 235, 232, 0.18);
-  --border-strong: #f0d7dc;
-  --accent: #b81d38;
+  --bg: #f6f4ef;
+  --bg-elevated: #ece9e1;
+  --bg-card: #ffffff;
+  --bg-soft: #e6e2d8;
+  --fg: #14151b;
+  --fg-muted: #4b5060;
+  --border: rgba(20, 21, 27, 0.18);
+  --border-strong: #14151b;
+  --accent: #d9263e;
   --accent-contrast: #ffffff;
-  --accent-2: #ff4d6d;
-  --accent-2-soft: rgba(255, 77, 109, 0.15);
-  --accent-soft: rgba(184, 29, 56, 0.2);
-  --glow-1: rgba(184, 29, 56, 0.42);
-  --glow-2: rgba(255, 77, 109, 0.28);
-  --shadow-color: #8f142b;
-  --halftone-dot: rgba(184, 29, 56, 0.38);
-  --grid-line: rgba(255, 77, 109, 0.055);
-  --header-bg: rgba(8, 5, 7, 0.9);
+  --accent-2: #1266bd;
+  --accent-2-soft: rgba(18, 102, 189, 0.11);
+  --accent-soft: rgba(217, 38, 62, 0.1);
+  --glow-1: rgba(217, 38, 62, 0.14);
+  --glow-2: rgba(18, 102, 189, 0.13);
+  --shadow-color: #14151b;
+  --halftone-dot: rgba(18, 102, 189, 0.18);
+  --grid-line: rgba(20, 21, 27, 0.055);
+  --header-bg: rgba(246, 244, 239, 0.92);
+  --status-released-bg: rgba(5, 150, 105, 0.1);
+  --status-released-border: rgba(5, 150, 105, 0.55);
+  --status-released-fg: #065f46;
+  --status-prototype-bg: rgba(217, 119, 6, 0.11);
+  --status-prototype-border: rgba(217, 119, 6, 0.6);
+  --status-prototype-fg: #92400e;
+  --hero-art-opacity: 0.1;
+  --hero-art-blend: multiply;
+  --grain-color: rgba(20, 21, 27, 0.35);
 }
 
-/* EARTH-1610 — Purple and red */
+/* EARTH-1610 — Spider Red / Cosmic Purple */
 :root[data-theme="1610"] {
   --bg: #110b1f;
   --bg-elevated: #1a1130;
@@ -70,5 +88,14 @@
   --shadow-color: #9b5de5;
   --halftone-dot: rgba(155, 93, 229, 0.38);
   --grid-line: rgba(155, 93, 229, 0.06);
-  --header-bg: rgba(17, 11, 31, 0.88);
+  --header-bg: rgba(17, 11, 31, 0.9);
+  --status-released-bg: rgba(16, 185, 129, 0.16);
+  --status-released-border: rgba(52, 211, 153, 0.7);
+  --status-released-fg: #a7f3d0;
+  --status-prototype-bg: rgba(245, 158, 11, 0.16);
+  --status-prototype-border: rgba(251, 191, 36, 0.7);
+  --status-prototype-fg: #fde68a;
+  --hero-art-opacity: 0.24;
+  --hero-art-blend: screen;
+  --grain-color: rgba(255, 255, 255, 0.52);
 }
