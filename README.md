@@ -110,8 +110,10 @@ A standalone 2D side-scrolling 16-bit pixel-art arcade game built with pure **HT
 
 ### Web-Swinging Physics & Character Animations
 
-- **Web-shooting & overhead anchors**: Pressing/holding `W`, clicking the canvas, or holding the mobile **Hold to Swing** button fires an animated white + electric-blue web projectile from the hero's hand toward the best reachable overhead anchor (with `THWIP!` comic feedback).
-- **Pendulum rope-length constraint**: Once attached, the engine constrains the hero to the rope arc radius, removes outward radial velocity to preserve tangential swing momentum, tilts the hero dynamically along the rope angle, automatically re-attaches ahead when holding swing, and snaps back with a visible recoil line and `SWING!` pop on release.
+- **Strict manual web-swinging**: Each press of `W` / click / touch fires **exactly one web** toward the best reachable overhead anchor (with `THWIP!` feedback) and **keeps that exact anchor** while held — never auto-switching or firing repeated webs. Releasing immediately detaches, preserves tangential momentum, and renders a recoil line (`SWING!`).
+- **Mid-air & ground bombs**: Original pixel-art hazard bombs with animated sparking fuses spawn at multiple heights and explode with shockwave rings and ember particles.
+- **Goblin Gliders**: Original flying enemies on mechanical gliders approach, swoop or hover, and retreat — colliding ends the run, while hitting them with web projectiles disables them (`KO! +100`).
+- **Web-shooter combat**: Press `F` / `E` (or tap **Fire Web** on mobile) to shoot horizontal web projectiles with per-difficulty cooldowns (`0.25s` Easy / `0.36s` Medium / `0.48s` Hard) to disable Goblin Gliders or safely detonate bombs early (`BOOM! +50`).
 - **8 distinct pixel-art hero states**: `idle`, `run` (2-frame stride), `jump`, `shoot`, `swing`, `fall`, `land` (squash crouch), and `hit` (collision recoil).
 - **Visual polish**: Crisp circular pixel crescent moon, parallax New York-inspired skyline, lit rooftop windows, hovering hazard drones, water towers, AC units, barriers, and glowing Spider-Tokens.
 
@@ -130,10 +132,12 @@ Exact implemented values from [`src/game/config.ts`](src/game/config.ts):
 | **Score multiplier** | `1×` | `1.5×` | `2.5×` |
 | **Protector achievement** | `1,000 pts` | `2,000 pts` | `3,500 pts` |
 
-### Controls
+### Controls & Mission Briefing
 
-- **Desktop**: `Space` / `↑` Jump (double-jump supported) · `W` / Left Click (hold) Web-Swing · `A`/`D` (or `←`/`→`) Horizontal Nudge · `P` Pause / Resume · `R` Restart.
-- **Mobile**: Dedicated **Hold to Swing** and **Jump** touch buttons during gameplay, plus Pause control in the HUD.
+First-time players see the **HOW TO PLAY — WEB-SLINGER** mission briefing modal (reopenable anytime via the **How to Play** button or dismissed with `Escape`) before gameplay begins.
+
+- **Desktop**: `Space` / `↑` Jump (double-jump supported) · `W` / Left Click (hold) Manual Web-Swing · `F` / `E` Fire Web Projectile · `A`/`D` (or `←`/`→`) Horizontal Nudge · `P` Pause / Resume · `R` Restart.
+- **Mobile**: Dedicated **Hold Swing**, **Fire Web**, and **Jump** touch buttons during gameplay, plus Pause control in the HUD.
 
 ### Scoring, Persistence & Game Screens
 

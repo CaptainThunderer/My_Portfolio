@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   Award,
   Gamepad2,
+  HelpCircle,
   Pause,
   Play,
   RotateCcw,
@@ -12,6 +13,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { HowToPlayModal } from "@/components/arcade/HowToPlayModal";
 import { arcadeAudio } from "@/game/audio";
 import {
   DIFFICULTIES,
@@ -33,16 +35,37 @@ const INITIAL_SNAP: GameSnapshot = {
   speed: 320,
 };
 
+const BRIEFED_KEY = "earth616-arcade-briefed";
+
 export function WebSlingerGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<WebSlingerEngine | null>(null);
   const [snap, setSnap] = useState<GameSnapshot>(INITIAL_SNAP);
   const [muted, setMuted] = useState(false);
+  const [showBriefing, setShowBriefing] = useState(false);
   const [bests, setBests] = useState<Record<DifficultyId, number>>({
     easy: 0,
     medium: 0,
     hard: 0,
   });
+
+  const handlePlayClick = () => {
+    try {
+      if (!localStorage.getItem(BRIEFED_KEY)) {
+        setShowBriefing(true);
+        return;
+      }
+    } catch {}
+    engineRef.current?.startGame(snap.difficulty);
+  };
+
+  const handleStartMission = () => {
+    try {
+      localStorage.setItem(BRIEFED_KEY, "1");
+    } catch {}
+    setShowBriefing(false);
+    engineRef.current?.startGame(snap.difficulty);
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -236,19 +259,30 @@ export function WebSlingerGame() {
                 })}
               </div>
 
-              {/* Start CTA + Controls */}
+              {/* Start CTA + How to Play */}
               <div className="flex flex-col items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => engineRef.current?.startGame(snap.difficulty)}
-                  className="btn btn-primary px-8 py-3 text-base"
-                >
-                  <Play size={18} aria-hidden />
-                  <span>Play {activeCfg.id.toUpperCase()}</span>
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handlePlayClick}
+                    className="btn btn-primary px-8 py-3 text-base"
+                  >
+                    <Play size={18} aria-hidden />
+                    <span>Play {activeCfg.id.toUpperCase()}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowBriefing(true)}
+                    className="btn px-5 py-3 text-sm"
+                  >
+                    <HelpCircle size={16} aria-hidden />
+                    <span>How to Play</span>
+                  </button>
+                </div>
                 <p className="text-center font-mono text-[11px] text-(--fg-muted)">
-                  Desktop: <strong>Space</strong> Jump · <strong>W / Click</strong> Hold to Swing ·{" "}
-                  <strong>A/D</strong> Nudge · <strong>P</strong> Pause · <strong>R</strong> Restart
+                  <strong>Space</strong> Jump · <strong>W / Click</strong> Hold to Swing ·{" "}
+                  <strong>F / E</strong> Fire Web · <strong>A/D</strong> Nudge ·{" "}
+                  <strong>P</strong> Pause · <strong>R</strong> Restart
                 </p>
               </div>
             </div>
@@ -365,7 +399,7 @@ export function WebSlingerGame() {
 
         {/* Dedicated Touch Controls (visible during gameplay on touch/mobile screens) */}
         {snap.phase === "playing" && (
-          <div className="flex items-center justify-between gap-3 border-t-2 border-(--border) bg-(--bg-elevated) px-4 py-3 md:hidden">
+          <div className="flex items-center justify-between gap-2 border-t-2 border-(--border) bg-(--bg-elevated) px-3 py-3 md:hidden">
             <button
               type="button"
               onPointerDown={(e) => {
@@ -375,9 +409,19 @@ export function WebSlingerGame() {
               onPointerUp={() => engineRef.current?.setSwingHold(false)}
               onPointerCancel={() => engineRef.current?.setSwingHold(false)}
               onPointerLeave={() => engineRef.current?.setSwingHold(false)}
-              className="btn flex-1 touch-none py-3 text-xs"
+              className="btn flex-1 touch-none px-2 py-3 text-[11px]"
             >
-              Hold to Swing
+              Hold Swing
+            </button>
+            <button
+              type="button"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                engineRef.current?.fireWebProjectile();
+              }}
+              className="btn flex-1 touch-none border-(--accent-2) px-2 py-3 text-[11px]"
+            >
+              Fire Web
             </button>
             <button
               type="button"
@@ -385,13 +429,19 @@ export function WebSlingerGame() {
                 e.preventDefault();
                 engineRef.current?.triggerJump();
               }}
-              className="btn btn-primary flex-1 touch-none py-3 text-xs"
+              className="btn btn-primary flex-1 touch-none px-2 py-3 text-[11px]"
             >
               Jump
             </button>
           </div>
         )}
       </div>
+
+      <HowToPlayModal
+        open={showBriefing}
+        onClose={() => setShowBriefing(false)}
+        onStartMission={handleStartMission}
+      />
     </div>
   );
 }
