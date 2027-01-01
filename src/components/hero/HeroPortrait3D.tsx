@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useRef, type PointerEvent } from "react";
+import { useEffect, useRef, type PointerEvent } from "react";
 import { motion } from "framer-motion";
 import { UserRound } from "lucide-react";
 
@@ -12,35 +12,117 @@ interface HeroPortrait3DProps {
 
 /**
  * Spider-Verse layered 3D portrait panel displaying the real personal photograph
- * with offset red/cyan comic frames, masking tape accents, dynamic glare,
- * and personality speech bubble.
+ * as the default layer with a smooth, GPU-friendly cursor/touch-following radial
+ * reveal mask over the Spider-Man artwork layer (zero React state updates per move).
  */
 export function HeroPortrait3D({ name, portrait, shortSchool }: HeroPortrait3DProps) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const revealRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
 
-  const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    const el = stageRef.current;
-    if (
-      !el ||
-      e.pointerType !== "mouse" ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    const rx = (0.5 - py) * 14;
-    const ry = (px - 0.5) * 14;
-    el.style.transform = `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-    el.style.setProperty("--px", `${(px * 100).toFixed(1)}%`);
-    el.style.setProperty("--py", `${(py * 100).toFixed(1)}%`);
+  const stateRef = useRef({
+    targetX: 50,
+    targetY: 50,
+    x: 50,
+    y: 50,
+    targetR: 0,
+    r: 0,
+    raf: 0,
+  });
+
+  useEffect(() => {
+    const s = stateRef.current;
+    return () => {
+      if (s.raf) cancelAnimationFrame(s.raf);
+    };
+  }, []);
+
+  const scheduleReveal = () => {
+    const s = stateRef.current;
+    if (s.raf) return;
+
+    const tick = () => {
+      s.x += (s.targetX - s.x) * 0.24;
+      s.y += (s.targetY - s.y) * 0.24;
+      s.r += (s.targetR - s.r) * 0.2;
+
+      const revealEl = revealRef.current;
+      const ringEl = ringRef.current;
+
+      if (revealEl) {
+        const mask = `radial-gradient(circle ${s.r.toFixed(1)}px at ${s.x.toFixed(2)}% ${s.y.toFixed(2)}%, #000 0%, rgba(0,0,0,0.92) 50%, rgba(0,0,0,0.28) 78%, transparent 100%)`;
+        revealEl.style.maskImage = mask;
+        revealEl.style.webkitMaskImage = mask;
+        revealEl.style.opacity = s.r > 1 ? "1" : "0";
+      }
+
+      if (ringEl) {
+        ringEl.style.left = `${s.x.toFixed(2)}%`;
+        ringEl.style.top = `${s.y.toFixed(2)}%`;
+        const d = s.r * 1.9;
+        ringEl.style.width = `${d.toFixed(1)}px`;
+        ringEl.style.height = `${d.toFixed(1)}px`;
+        ringEl.style.opacity = s.r > 6 ? "0.6" : "0";
+      }
+
+      const moving =
+        Math.abs(s.targetX - s.x) > 0.1 ||
+        Math.abs(s.targetY - s.y) > 0.1 ||
+        Math.abs(s.targetR - s.r) > 0.4;
+
+      if (moving) {
+        s.raf = requestAnimationFrame(tick);
+      } else {
+        s.raf = 0;
+      }
+    };
+
+    s.raf = requestAnimationFrame(tick);
   };
 
-  const onLeave = () => {
-    const el = stageRef.current;
-    if (!el) return;
-    el.style.transform = "perspective(1200px) rotateX(0deg) rotateY(-4deg)";
+  const updatePointer = (e: PointerEvent<HTMLDivElement>, activeRadius: number) => {
+    const stage = stageRef.current;
+    const frame = frameRef.current;
+    if (!stage || !frame) return;
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // 3D tilt (mouse only, respects reduced-motion)
+    if (e.pointerType === "mouse" && !reduced) {
+      const sr = stage.getBoundingClientRect();
+      const spx = (e.clientX - sr.left) / sr.width;
+      const spy = (e.clientY - sr.top) / sr.height;
+      const rx = (0.5 - spy) * 14;
+      const ry = (spx - 0.5) * 14;
+      stage.style.transform = `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      stage.style.setProperty("--px", `${(spx * 100).toFixed(1)}%`);
+      stage.style.setProperty("--py", `${(spy * 100).toFixed(1)}%`);
+    }
+
+    // Radial portrait reveal mask inside portrait frame bounds
+    if (reduced) return;
+    const fr = frame.getBoundingClientRect();
+    const fx = Math.max(0, Math.min(100, ((e.clientX - fr.left) / fr.width) * 100));
+    const fy = Math.max(0, Math.min(100, ((e.clientY - fr.top) / fr.height) * 100));
+    const s = stateRef.current;
+    if (s.r < 1) {
+      s.x = fx;
+      s.y = fy;
+    }
+    s.targetX = fx;
+    s.targetY = fy;
+    s.targetR = activeRadius;
+    scheduleReveal();
+  };
+
+  const resetPointer = () => {
+    const stage = stageRef.current;
+    if (stage) {
+      stage.style.transform = "perspective(1200px) rotateX(0deg) rotateY(-4deg)";
+    }
+    stateRef.current.targetR = 0;
+    scheduleReveal();
   };
 
   return (
@@ -67,13 +149,21 @@ export function HeroPortrait3D({ name, portrait, shortSchool }: HeroPortrait3DPr
       {/* 3D Interactive Stage */}
       <div
         ref={stageRef}
-        onPointerMove={onMove}
-        onPointerLeave={onLeave}
+        onPointerEnter={(e) => updatePointer(e, e.pointerType === "touch" ? 86 : 96)}
+        onPointerMove={(e) => updatePointer(e, e.pointerType === "touch" ? 86 : 96)}
+        onPointerDown={(e) => {
+          if (e.pointerType === "touch") updatePointer(e, 86);
+        }}
+        onPointerUp={(e) => {
+          if (e.pointerType === "touch") resetPointer();
+        }}
+        onPointerCancel={resetPointer}
+        onPointerLeave={resetPointer}
         style={{
           transform: "perspective(1200px) rotateX(0deg) rotateY(-4deg)",
           transformStyle: "preserve-3d",
         }}
-        className="group relative transition-transform duration-300 ease-out will-change-transform"
+        className="group relative touch-none transition-transform duration-300 ease-out will-change-transform md:touch-auto"
       >
         {/* Layered offset Cyan/Blue back frame */}
         <div
@@ -107,7 +197,10 @@ export function HeroPortrait3D({ name, portrait, shortSchool }: HeroPortrait3DPr
 
         {/* Main Comic Portrait Card */}
         <div className="relative overflow-hidden border-[3px] border-(--border-strong) bg-(--bg-card) p-3 shadow-[8px_8px_0_var(--accent)]">
-          <div className="relative aspect-[4/5] w-full overflow-hidden border-2 border-(--border) bg-[#f3f1eb]">
+          <div
+            ref={frameRef}
+            className="relative aspect-[4/5] w-full overflow-hidden border-2 border-(--border) bg-[#f3f1eb]"
+          >
             {/* Subtle comic paper halftone backing so white-bg portrait blends naturally */}
             <div
               aria-hidden
@@ -128,14 +221,47 @@ export function HeroPortrait3D({ name, portrait, shortSchool }: HeroPortrait3DPr
             />
 
             {portrait ? (
-              <Image
-                src={portrait}
-                alt={name}
-                fill
-                sizes="(min-width: 768px) 380px, 90vw"
-                className="relative z-10 object-cover object-top mix-blend-multiply contrast-[1.05] transition-transform duration-300 group-hover:scale-[1.02]"
-                priority
-              />
+              <>
+                {/* Layer 1: Default Personal Portrait (always intact underneath) */}
+                <Image
+                  src={portrait}
+                  alt={name}
+                  fill
+                  sizes="(min-width: 768px) 380px, 90vw"
+                  className="pointer-events-none relative z-10 object-cover object-top mix-blend-multiply contrast-[1.05]"
+                  priority
+                />
+
+                {/* Layer 2: Clipped Spider-Man reveal mask following cursor / touch */}
+                <div
+                  ref={revealRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-20 overflow-hidden bg-[#f3f1eb] opacity-0 will-change-[mask-image,opacity]"
+                >
+                  <div
+                    className="pointer-events-none absolute inset-0 opacity-40"
+                    style={{
+                      background:
+                        "radial-gradient(circle at 20% 20%, rgba(229,43,67,0.55), transparent 58%), radial-gradient(circle at 80% 80%, rgba(22,118,210,0.55), transparent 58%)",
+                    }}
+                  />
+                  <Image
+                    src="/images/spiderman (1).png"
+                    alt=""
+                    fill
+                    sizes="(min-width: 768px) 380px, 90vw"
+                    className="object-cover object-top mix-blend-multiply contrast-[1.08]"
+                    priority
+                  />
+                </div>
+
+                {/* Subtle glowing rim around cursor reveal */}
+                <div
+                  ref={ringRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-(--accent-2) opacity-0 shadow-[0_0_24px_var(--accent),inset_0_0_16px_var(--accent-2)]"
+                />
+              </>
             ) : (
               <div className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-4 px-6 text-center text-[#101116]">
                 <UserRound size={58} strokeWidth={1.5} aria-hidden />
@@ -149,12 +275,12 @@ export function HeroPortrait3D({ name, portrait, shortSchool }: HeroPortrait3DPr
               className="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
               style={{
                 background:
-                  "radial-gradient(280px circle at var(--px, 50%) var(--py, 50%), rgba(255,255,255,0.22), transparent 65%)",
+                  "radial-gradient(280px circle at var(--px, 50%) var(--py, 50%), rgba(255,255,255,0.18), transparent 65%)",
               }}
             />
 
             {/* Corner comic tag */}
-            <span className="absolute right-2.5 top-2.5 z-20 border border-(--border-strong) bg-(--accent) px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-white shadow-[2px_2px_0_var(--black)]">
+            <span className="absolute right-2.5 top-2.5 z-30 border border-(--border-strong) bg-(--accent) px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-white shadow-[2px_2px_0_var(--black)]">
               LIVE // 616
             </span>
           </div>
