@@ -9,13 +9,14 @@ import { ScrambleText } from "@/components/shared/ScrambleText";
 import { useTheme } from "@/providers/ThemeProvider";
 
 const NAV_LINKS = [
-  { id: "origin", label: "Origin" },
-  { id: "powers", label: "Skills" },
-  { id: "missions", label: "Missions" },
-  { id: "experience", label: "Experience" },
-  { id: "achievements", label: "Leadership" },
-  { id: "resume", label: "Resume" },
-  { id: "contact", label: "Contact" },
+  { href: "/#origin", label: "Origin" },
+  { href: "/#powers", label: "Skills" },
+  { href: "/#missions", label: "Missions" },
+  { href: "/#experience", label: "Experience" },
+  { href: "/#achievements", label: "Leadership" },
+  { href: "/#resume", label: "Resume" },
+  { href: "/#contact", label: "Contact" },
+  { href: "/arcade", label: "Arcade" },
 ];
 
 export function Navbar() {
@@ -70,10 +71,14 @@ export function Navbar() {
         {/* Desktop links */}
         <ul className="hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((item) => (
-            <li key={item.id}>
+            <li key={item.href}>
               <Link
-                href={`/#${item.id}`}
-                className="font-heading px-3 py-1.5 text-sm font-medium text-(--fg-muted) transition-colors hover:bg-(--accent-soft) hover:text-(--fg)"
+                href={item.href}
+                className={`font-heading px-3 py-1.5 text-sm font-medium transition-colors ${
+                  item.href === "/arcade"
+                    ? "border border-(--accent) bg-(--accent-soft) text-(--fg) hover:bg-(--accent) hover:text-white"
+                    : "text-(--fg-muted) hover:bg-(--accent-soft) hover:text-(--fg)"
+                }`}
               >
                 {item.label}
               </Link>
@@ -188,9 +193,9 @@ export function Navbar() {
           >
             <ul className="mx-auto grid max-w-6xl gap-1 px-5 py-4">
               {NAV_LINKS.map((item) => (
-                <li key={item.id}>
+                <li key={item.href}>
                   <Link
-                    href={`/#${item.id}`}
+                    href={item.href}
                     onClick={() => setMobileOpen(false)}
                     className="block border-l-2 border-transparent px-3 py-2 font-heading text-sm font-semibold text-(--fg-muted) transition-colors hover:border-(--accent) hover:bg-(--accent-soft) hover:text-(--fg)"
                   >
