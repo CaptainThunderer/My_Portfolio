@@ -39,12 +39,26 @@ export interface ProjectLink {
   kind: "github" | "pypi" | "website" | "demo";
 }
 
+export type ProjectArtworkVariant =
+  | "neuroverse"
+  | "project-guardian"
+  | "ai-suite"
+  | "sales-analytics"
+  | "truthlens"
+  | "smartsync"
+  | "smartzero"
+  | "eventos"
+  | "railmind";
+
+export type ProjectFilter = "all" | "flagship" | "ai-data" | "fullstack";
+
 export interface Project {
   slug: string;
   missionCode: string;
   title: string;
   subtitle: string;
   category: string;
+  filterGroup: Exclude<ProjectFilter, "all">;
   featured: boolean;
   description: string;
   longDescription: string;
@@ -52,7 +66,7 @@ export interface Project {
   architecture: string[];
   stack: string[];
   thumbnail: string | null;
-  artworkVariant: "neuroverse" | "ai-suite" | "smartzero" | "eventos" | "railmind";
+  artworkVariant: ProjectArtworkVariant;
   problem: string;
   solution: string;
   status: string;
