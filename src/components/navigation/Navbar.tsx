@@ -58,9 +58,9 @@ export function Navbar() {
         >
           <span
             aria-hidden
-            className="grid h-8 w-8 place-items-center border-2 border-(--border-strong) bg-(--accent) font-display text-sm text-white shadow-[2px_2px_0_var(--accent-2)] transition-transform group-hover:-rotate-6"
+            className="grid h-8 min-w-8 place-items-center border-2 border-(--border-strong) bg-(--accent) px-1 font-display text-xs text-white shadow-[2px_2px_0_var(--accent-2)] transition-transform group-hover:-rotate-6"
           >
-            616
+            {theme}
           </span>
           <span className="font-display text-2xl tracking-wider text-(--fg) glitch-hover">
             <ScrambleText text={themes[theme]} />

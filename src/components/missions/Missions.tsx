@@ -226,8 +226,9 @@ export function Missions() {
       {/* Flagship row when showing all */}
       {featured.length > 0 && (
         <div className="mb-9 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {featured.map((project) => {
+          {featured.map((project, idx) => {
             const matched = projectMatchesSkill(project, activeSkill);
+            const spanTablet = idx === 2 ? "md:col-span-2 lg:col-span-1" : "";
             return (
               <motion.div
                 key={project.slug}
@@ -235,7 +236,7 @@ export function Missions() {
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
-                className="h-full"
+                className={`h-full ${spanTablet}`}
               >
                 <ProjectCard
                   project={project}
