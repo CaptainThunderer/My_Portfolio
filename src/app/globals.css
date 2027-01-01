@@ -24,6 +24,27 @@ body {
   outline-offset: 3px;
 }
 
+/* Custom comic-themed scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-2);
+}
+
+/* Subtle static film grain overlay (zero GPU loop) */
+.film-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.55) 0.5px, transparent 0.6px);
+  background-size: 6px 6px;
+}
+
 /* Pre-hydration intro cover control: prevents flash when intro is eligible */
 html[data-intro="pending"] #site-shell {
   visibility: hidden;
@@ -226,5 +247,43 @@ html[data-intro="pending"] #site-shell {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print,
+  #contact,
+  #missions,
+  #origin,
+  #powers,
+  #experience,
+  #achievements,
+  #certifications,
+  #top {
+    display: none !important;
+  }
+  body,
+  html {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  #resume {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+  #resume-sheet {
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    padding: 0 !important;
+  }
+  #resume-sheet * {
+    color: #111111 !important;
+    border-color: #cccccc !important;
+    background: transparent !important;
   }
 }

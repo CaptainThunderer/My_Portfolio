@@ -4,6 +4,8 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { themeList, themes } from "@/lib/themes";
+import { ScrollProgress } from "@/components/navigation/ScrollProgress";
+import { ScrambleText } from "@/components/shared/ScrambleText";
 import { useTheme } from "@/providers/ThemeProvider";
 
 const NAV_LINKS = [
@@ -12,7 +14,7 @@ const NAV_LINKS = [
   { id: "missions", label: "Missions" },
   { id: "experience", label: "Experience" },
   { id: "achievements", label: "Leadership" },
-  { id: "certifications", label: "Certifications" },
+  { id: "resume", label: "Resume" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -61,7 +63,7 @@ export function Navbar() {
             616
           </span>
           <span className="font-display text-2xl tracking-wider text-(--fg) glitch-hover">
-            {themes[theme]}
+            <ScrambleText text={themes[theme]} />
           </span>
         </Link>
 
@@ -200,6 +202,7 @@ export function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+      <ScrollProgress />
     </header>
   );
 }

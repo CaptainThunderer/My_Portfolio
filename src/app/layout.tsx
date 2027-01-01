@@ -3,8 +3,11 @@ import type { ReactNode } from "react";
 import { Bangers, Inter, Space_Grotesk } from "next/font/google";
 import { Footer } from "@/components/footer/Footer";
 import { Navbar } from "@/components/navigation/Navbar";
+import { WebBackgroundCanvas } from "@/components/effects/WebBackgroundCanvas";
 import { WebCursor } from "@/components/effects/WebCursor";
+import { WebShooterCanvas } from "@/components/effects/WebShooterCanvas";
 import { profile } from "@/data/profile";
+import { SkillHighlightProvider } from "@/providers/SkillHighlightProvider";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import "./globals.css";
 
@@ -110,20 +113,25 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="antialiased selection:bg-(--accent) selection:text-white">
         <ThemeProvider>
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:border-2 focus:border-(--accent) focus:bg-(--bg) focus:px-4 focus:py-2 focus:font-bold focus:text-(--fg)"
-          >
-            Skip to content
-          </a>
-          <div id="site-shell" className="flex min-h-screen flex-col">
-            <Navbar />
-            <main id="main" className="flex-1">
-              {children}
-            </main>
-            <Footer />
-          </div>
-          <WebCursor />
+          <SkillHighlightProvider>
+            <div aria-hidden="true" className="film-grain pointer-events-none fixed inset-0 z-[5] opacity-[0.04]" />
+            <WebBackgroundCanvas />
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:border-2 focus:border-(--accent) focus:bg-(--bg) focus:px-4 focus:py-2 focus:font-bold focus:text-(--fg)"
+            >
+              Skip to content
+            </a>
+            <div id="site-shell" className="relative z-10 flex min-h-screen flex-col">
+              <Navbar />
+              <main id="main" className="flex-1">
+                {children}
+              </main>
+              <Footer />
+            </div>
+            <WebShooterCanvas />
+            <WebCursor />
+          </SkillHighlightProvider>
         </ThemeProvider>
       </body>
     </html>

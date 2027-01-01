@@ -47,10 +47,16 @@ export function Contact() {
   return (
     <Section
       id="contact"
-      eyebrow="Chapter 07 // Open Channel"
+      eyebrow="Chapter 08 // Open Channel"
       title="Contact"
       subtitle="Interested in collaborating, discussing AI/software engineering roles, or connecting about open-source tooling? Drop a message."
     >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute right-6 top-14 hidden rotate-[-6deg] border-2 border-(--border-strong) bg-(--accent) px-3 py-0.5 font-display text-lg tracking-wider text-white shadow-[3px_3px_0_var(--accent-2)] md:inline-block"
+      >
+        THWACK!
+      </span>
       <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
         {/* Form */}
         <form onSubmit={submit} className="comic-panel space-y-5 p-6 md:p-8" noValidate>
