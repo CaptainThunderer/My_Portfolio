@@ -244,6 +244,91 @@ export function drawSpiderToken(
   ctx.restore();
 }
 
+export function drawBombSprite(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  time: number,
+  accent: string
+) {
+  const cx = Math.round(x);
+  const cy = Math.round(y + Math.sin(time * 4 + x * 0.03) * 3);
+  ctx.save();
+  // Dark metallic body (original pumpkin-inspired hazard sphere)
+  ctx.fillStyle = "#181a24";
+  ctx.fillRect(cx - 10, cy - 8, 20, 16);
+  ctx.fillRect(cx - 8, cy - 10, 16, 20);
+  // Glowing orange/red ribs
+  ctx.fillStyle = "#f97316";
+  ctx.fillRect(cx - 8, cy - 6, 4, 12);
+  ctx.fillRect(cx + 4, cy - 6, 4, 12);
+  ctx.fillStyle = accent;
+  ctx.fillRect(cx - 2, cy - 7, 4, 14);
+  // Metallic rim
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillRect(cx - 4, cy - 13, 8, 4);
+  // Animated fuse spark
+  const spark = Math.floor(time * 16) % 2 === 0;
+  ctx.fillStyle = spark ? "#fde047" : "#ef4444";
+  ctx.fillRect(cx - 2, cy - 18, spark ? 6 : 4, spark ? 6 : 4);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(cx, cy - 16, 2, 2);
+  ctx.restore();
+}
+
+export function drawGoblinGlider(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  time: number,
+  hp: number,
+  hitFlash: number,
+  disabled: boolean
+) {
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  ctx.save();
+  if (disabled) {
+    ctx.translate(rx, ry);
+    ctx.rotate(Math.sin(time * 18) * 0.45 + 0.35);
+    ctx.translate(-rx, -ry);
+  }
+  const flash = hitFlash > 0;
+  // Mechanical glider wing silhouette
+  ctx.fillStyle = flash ? "#ffffff" : "#475569";
+  ctx.fillRect(rx - 28, ry + 8, 56, 8);
+  ctx.fillRect(rx - 34, ry + 4, 12, 12);
+  ctx.fillRect(rx + 22, ry + 4, 12, 12);
+  // Thruster glow
+  if (!disabled) {
+    const flame = Math.floor(time * 20) % 2 === 0 ? 12 : 7;
+    ctx.fillStyle = "#f97316";
+    ctx.fillRect(rx + 28, ry + 9, flame, 6);
+    ctx.fillStyle = "#fde047";
+    ctx.fillRect(rx + 28, ry + 11, flame - 4, 2);
+  }
+  // Rider torso (purple tunic)
+  ctx.fillStyle = flash ? "#ffffff" : "#7e22ce";
+  ctx.fillRect(rx - 8, ry - 12, 16, 20);
+  // Green masked head & pointed hood
+  ctx.fillStyle = flash ? "#ffffff" : "#22c55e";
+  ctx.fillRect(rx - 7, ry - 24, 14, 12);
+  ctx.fillStyle = flash ? "#ffffff" : "#7e22ce";
+  ctx.fillRect(rx - 6, ry - 28, 12, 5);
+  ctx.fillRect(rx + 2, ry - 32, 8, 4);
+  // Glowing yellow visor eyes
+  ctx.fillStyle = "#fde047";
+  ctx.fillRect(rx - 6, ry - 20, 4, 3);
+  // Subtle HP pips when hp > 1
+  if (hp > 1 && !disabled) {
+    for (let i = 0; i < hp; i++) {
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(rx - 8 + i * 9, ry - 38, 6, 3);
+    }
+  }
+  ctx.restore();
+}
+
 export function drawObstacleSprite(
   ctx: CanvasRenderingContext2D,
   kind: "ac" | "tower" | "drone" | "barrier",

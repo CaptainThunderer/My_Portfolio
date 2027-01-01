@@ -7,6 +7,8 @@ import {
   type GamePhase,
 } from "./config";
 import {
+  drawBombSprite,
+  drawGoblinGlider,
   drawObstacleSprite,
   drawPixelHero,
   drawPixelMoon,
@@ -30,6 +32,34 @@ interface Obstacle {
   h: number;
 }
 
+interface Bomb {
+  x: number;
+  y: number;
+  r: number;
+  exploded: boolean;
+}
+
+interface GoblinGlider {
+  x: number;
+  y: number;
+  baseY: number;
+  phase: number;
+  speedX: number;
+  hp: number;
+  hitFlash: number;
+  disabled: boolean;
+  fallVy: number;
+  pattern: "swoop" | "hover";
+  timer: number;
+}
+
+interface WebProjectile {
+  x: number;
+  y: number;
+  vx: number;
+  life: number;
+}
+
 interface Token {
   x: number;
   y: number;
@@ -49,6 +79,15 @@ interface Particle {
   life: number;
   color: string;
   size: number;
+}
+
+interface ExplosionRing {
+  x: number;
+  y: number;
+  r: number;
+  maxR: number;
+  life: number;
+  color: string;
 }
 
 interface Callout {
@@ -79,9 +118,9 @@ type WebState = "idle" | "shooting" | "attached";
 
 /**
  * Standalone HTML5 Canvas 2D arcade engine for WEB-SLINGER: EARTH-616.
- * Features genuine pendulum rope-length constraint web-swinging, animated
- * web projectile shooting, overhead anchor points, 8 distinct pixel-art hero
- * animation states, comic THWIP/SWING callouts, and throttled UI snapshots.
+ * Features strict manual hold-to-swing pendulum physics (one web per press,
+ * zero auto-anchor switching), mid-air & ground bombs, Goblin Glider flying
+ * enemies, web-shooter combat projectiles, and 8 distinct pixel-art hero states.
  */
 export class WebSlingerEngine {
   private canvas: HTMLCanvasElement;
@@ -109,7 +148,7 @@ export class WebSlingerEngine {
   private landTimer = 0;
   private hitTimer = 0;
 
-  // Web shooting & pendulum swinging state
+  // Strict manual web shooting & pendulum swinging state
   private webState: WebState = "idle";
   private webShootProgress = 0;
   private webAnchorX = 0;
@@ -118,6 +157,10 @@ export class WebSlingerEngine {
   private swingRecoil = 0;
   private recoilX = 0;
   private recoilY = 0;
+
+  // Combat cooldown
+  private shootCooldownLeft = 0;
+  private combatPoseTimer = 0;
 
   // Controls
   private keys = new Set<string>();
@@ -133,12 +176,17 @@ export class WebSlingerEngine {
   private protectorUnlocked = false;
   private nextObstacleX = 640;
   private nextAnchorX = 280;
+  private nextGliderTimer = 5.5;
 
   private roofs: RoofSegment[] = [];
   private anchors: WebAnchor[] = [];
   private obstacles: Obstacle[] = [];
+  private bombs: Bomb[] = [];
+  private gliders: GoblinGlider[] = [];
+  private projectiles: WebProjectile[] = [];
   private tokens: Token[] = [];
   private particles: Particle[] = [];
+  private rings: ExplosionRing[] = [];
   private callouts: Callout[] = [];
   private stars: Array<{ x: number; y: number; r: number }> = [];
   private skyScroll = 0;
@@ -241,6 +289,8 @@ export class WebSlingerEngine {
     this.jumpsLeft = 2;
     this.landTimer = 0;
     this.hitTimer = 0;
+    this.shootCooldownLeft = 0;
+    this.combatPoseTimer = 0;
 
     this.webState = "idle";
     this.webShootProgress = 0;
@@ -260,10 +310,15 @@ export class WebSlingerEngine {
     }
 
     this.obstacles = [];
+    this.bombs = [];
+    this.gliders = [];
+    this.projectiles = [];
     this.tokens = [];
     this.particles = [];
+    this.rings = [];
     this.callouts = [];
     this.nextObstacleX = this.width * 0.72;
+    this.nextGliderTimer = this.cfg.gliderInterval[0];
   }
 
   public setDifficulty(diff: DifficultyId) {
@@ -306,9 +361,15 @@ export class WebSlingerEngine {
     this.callouts.push({ text, x, y, life: 0.55, maxLife: 0.55, color });
   }
 
+  private spawnExplosion(x: number, y: number, color = "#f97316") {
+    this.rings.push({ x, y, r: 8, maxR: 54, life: 0.35, color });
+    this.spawnParticles(x, y, "#fde047", 10);
+    this.spawnParticles(x, y, "#ef4444", 10);
+    this.screenShake = Math.max(this.screenShake, 0.22);
+  }
+
   private findBestAnchor(): WebAnchor {
     const heroX = this.px + HERO_W;
-    // Prefer an overhead anchor slightly ahead of the hero for a satisfying pendulum arc
     const candidates = this.anchors.filter(
       (a) => a.x > heroX + 45 && a.x < heroX + 340
     );
@@ -316,7 +377,6 @@ export class WebSlingerEngine {
       candidates.sort((a, b) => Math.abs(a.x - (heroX + 160)) - Math.abs(b.x - (heroX + 160)));
       return candidates[0];
     }
-    // Always guarantee a fair fallback anchor if none in exact band
     return { x: heroX + 165, y: Math.round(this.height * 0.16) };
   }
 
@@ -338,9 +398,15 @@ export class WebSlingerEngine {
     }
   }
 
+  /**
+   * Strict manual hold-to-swing:
+   * - One press shoots exactly ONE web.
+   * - Holding maintains that exact anchor — NEVER auto-switches or shoots again.
+   * - Releasing immediately detaches and preserves tangential momentum.
+   */
   public setSwingHold(active: boolean) {
     if (this.phase !== "playing") return;
-    if (active && !this.swingHeld) {
+    if (active && !this.swingHeld && this.webState === "idle") {
       this.swingHeld = true;
       this.initiateWebShot();
     } else if (!active && this.swingHeld) {
@@ -349,6 +415,24 @@ export class WebSlingerEngine {
         this.releaseWeb(false);
       }
     }
+  }
+
+  /** Fire a horizontal web-shooter combat projectile at Goblin Gliders or mid-air bombs. */
+  public fireWebProjectile() {
+    if (this.phase !== "playing" || this.shootCooldownLeft > 0) return;
+    this.shootCooldownLeft = this.cfg.shootCooldown;
+    this.combatPoseTimer = 0.18;
+    const handX = this.px + HERO_W + 4;
+    const handY = this.py + 14;
+    this.projectiles.push({
+      x: handX,
+      y: handY,
+      vx: 760,
+      life: 1.2,
+    });
+    arcadeAudio.web();
+    this.spawnParticles(handX, handY, "#FFFFFF", 4);
+    this.spawnCallout("THWIP!", handX + 18, handY - 12, "#1676D2");
   }
 
   private initiateWebShot() {
@@ -369,7 +453,6 @@ export class WebSlingerEngine {
     this.recoilY = this.webAnchorY;
     this.swingRecoil = 0.22;
     this.webState = "idle";
-    // Preserve heroic upward momentum when releasing a swing
     if (!fromJump) {
       this.vy = Math.min(this.vy, -250 * this.cfg.swingBoost);
       this.spawnCallout("SWING!", this.px + 24, this.py - 18, "#1676D2");
@@ -382,9 +465,9 @@ export class WebSlingerEngine {
       this.particles.push({
         x,
         y,
-        vx: (Math.random() - 0.5) * 180,
-        vy: (Math.random() - 0.7) * 180,
-        life: 0.32 + Math.random() * 0.25,
+        vx: (Math.random() - 0.5) * 200,
+        vy: (Math.random() - 0.7) * 200,
+        life: 0.3 + Math.random() * 0.25,
         color,
         size: 3 + Math.random() * 2,
       });
@@ -435,10 +518,9 @@ export class WebSlingerEngine {
     this.emit(true);
   }
 
-  private ensureWorldSpawns() {
+  private ensureWorldSpawns(dt: number) {
     const baseRoofY = Math.round(this.height * 0.75);
 
-    // Overhead web anchor points
     while (this.nextAnchorX < this.width + 480) {
       this.anchors.push({
         x: this.nextAnchorX,
@@ -447,7 +529,6 @@ export class WebSlingerEngine {
       this.nextAnchorX += 195 + Math.random() * 80;
     }
 
-    // Rooftops
     while (
       this.roofs.length === 0 ||
       this.roofs[this.roofs.length - 1].x + this.roofs[this.roofs.length - 1].w < this.width + 520
@@ -472,36 +553,65 @@ export class WebSlingerEngine {
       }
     }
 
-    // Obstacles
+    // Spawn rooftop obstacles OR bombs (never overlapping unfairly)
     if (this.nextObstacleX < this.width + 320) {
       const roof = this.roofs.find(
         (r) => this.nextObstacleX > r.x + 70 && this.nextObstacleX < r.x + r.w - 90
       );
       if (roof) {
-        const roll = Math.random();
-        let obs: Obstacle;
-        if (roll < 0.26 && this.distance > 25) {
-          obs = { kind: "drone", x: this.nextObstacleX, y: roof.y - 108 - Math.random() * 36, w: 38, h: 24 };
-        } else if (roll < 0.52) {
-          obs = { kind: "tower", x: this.nextObstacleX, y: roof.y - 54, w: 36, h: 54 };
-        } else if (roll < 0.78) {
-          obs = { kind: "ac", x: this.nextObstacleX, y: roof.y - 34, w: 42, h: 34 };
+        if (Math.random() < this.cfg.bombChance && this.distance > 16) {
+          // Ground-level or mid-air bomb
+          const midAir = Math.random() > 0.45;
+          const by = midAir
+            ? roof.y - 95 - Math.random() * 85
+            : roof.y - 20;
+          this.bombs.push({ x: this.nextObstacleX, y: by, r: 12, exploded: false });
         } else {
-          obs = { kind: "barrier", x: this.nextObstacleX, y: roof.y - 38, w: 32, h: 38 };
-        }
-        this.obstacles.push(obs);
+          const roll = Math.random();
+          let obs: Obstacle;
+          if (roll < 0.26 && this.distance > 25) {
+            obs = { kind: "drone", x: this.nextObstacleX, y: roof.y - 108 - Math.random() * 36, w: 38, h: 24 };
+          } else if (roll < 0.52) {
+            obs = { kind: "tower", x: this.nextObstacleX, y: roof.y - 54, w: 36, h: 54 };
+          } else if (roll < 0.78) {
+            obs = { kind: "ac", x: this.nextObstacleX, y: roof.y - 34, w: 42, h: 34 };
+          } else {
+            obs = { kind: "barrier", x: this.nextObstacleX, y: roof.y - 38, w: 32, h: 38 };
+          }
+          this.obstacles.push(obs);
 
-        if (Math.random() < this.cfg.tokenChance) {
-          this.tokens.push({
-            x: obs.x + obs.w / 2,
-            y: obs.y - (obs.kind === "drone" ? 42 : 66),
-            collected: false,
-          });
+          if (Math.random() < this.cfg.tokenChance) {
+            this.tokens.push({
+              x: obs.x + obs.w / 2,
+              y: obs.y - (obs.kind === "drone" ? 42 : 66),
+              collected: false,
+            });
+          }
         }
       }
-
       const gap = this.cfg.minGap + Math.random() * (this.cfg.maxGap - this.cfg.minGap);
       this.nextObstacleX += gap;
+    }
+
+    // Spawn flying Goblin Gliders
+    this.nextGliderTimer -= dt;
+    if (this.nextGliderTimer <= 0 && this.distance > 12) {
+      const baseY = this.height * (0.28 + Math.random() * 0.28);
+      this.gliders.push({
+        x: this.width + 60,
+        y: baseY,
+        baseY,
+        phase: Math.random() * Math.PI * 2,
+        speedX: this.cfg.gliderSpeed,
+        hp: this.cfg.gliderHp,
+        hitFlash: 0,
+        disabled: false,
+        fallVy: 0,
+        pattern: Math.random() > 0.5 ? "swoop" : "hover",
+        timer: 0,
+      });
+      const [minT, maxT] = this.cfg.gliderInterval;
+      this.nextGliderTimer = minT + Math.random() * (maxT - minT);
     }
   }
 
@@ -511,6 +621,8 @@ export class WebSlingerEngine {
     if (this.swingRecoil > 0) this.swingRecoil = Math.max(0, this.swingRecoil - dt);
     if (this.landTimer > 0) this.landTimer = Math.max(0, this.landTimer - dt);
     if (this.hitTimer > 0) this.hitTimer = Math.max(0, this.hitTimer - dt);
+    if (this.shootCooldownLeft > 0) this.shootCooldownLeft = Math.max(0, this.shootCooldownLeft - dt);
+    if (this.combatPoseTimer > 0) this.combatPoseTimer = Math.max(0, this.combatPoseTimer - dt);
 
     if (this.phase === "menu") {
       this.skyScroll = (this.skyScroll + 16 * dt) % 1400;
@@ -537,16 +649,80 @@ export class WebSlingerEngine {
     for (const r of this.roofs) r.x -= dx;
     for (const a of this.anchors) a.x -= dx;
     for (const o of this.obstacles) o.x -= dx;
+    for (const b of this.bombs) b.x -= dx;
     for (const t of this.tokens) t.x -= dx;
     this.nextObstacleX -= dx;
     this.nextAnchorX -= dx;
     if (this.webState !== "idle") this.webAnchorX -= dx;
     if (this.swingRecoil > 0) this.recoilX -= dx;
 
+    // Update combat web projectiles
+    for (const pr of this.projectiles) {
+      pr.x += pr.vx * dt;
+      pr.life -= dt;
+
+      // Hit Goblin Gliders
+      for (const g of this.gliders) {
+        if (g.disabled) continue;
+        if (Math.abs(pr.x - g.x) < 34 && Math.abs(pr.y - (g.y - 6)) < 28) {
+          pr.life = 0;
+          g.hp -= 1;
+          g.hitFlash = 0.16;
+          this.spawnParticles(pr.x, pr.y, "#FFFFFF", 7);
+          if (g.hp <= 0) {
+            g.disabled = true;
+            g.fallVy = -110;
+            this.bonusScore += 100;
+            this.spawnExplosion(g.x, g.y, "#22c55e");
+            this.spawnCallout("KO! +100", g.x, g.y - 28, "#22c55e");
+          } else {
+            this.spawnCallout("HIT!", g.x, g.y - 28, "#fde047");
+          }
+          break;
+        }
+      }
+
+      // Safely detonate mid-air bombs with web shots
+      if (pr.life > 0) {
+        for (const b of this.bombs) {
+          if (b.exploded) continue;
+          if (Math.hypot(pr.x - b.x, pr.y - b.y) < b.r + 14) {
+            pr.life = 0;
+            b.exploded = true;
+            this.bonusScore += 50;
+            this.spawnExplosion(b.x, b.y);
+            this.spawnCallout("BOOM! +50", b.x, b.y - 24, "#f97316");
+            break;
+          }
+        }
+      }
+    }
+    this.projectiles = this.projectiles.filter((pr) => pr.life > 0 && pr.x < this.width + 60);
+
+    // Update Goblin Gliders (approach, swoop/hover, retreat, or disabled fall)
+    for (const g of this.gliders) {
+      g.timer += dt;
+      if (g.hitFlash > 0) g.hitFlash = Math.max(0, g.hitFlash - dt);
+      if (g.disabled) {
+        g.fallVy += 520 * dt;
+        g.y += g.fallVy * dt;
+        g.x -= 80 * dt;
+      } else {
+        // Approach then gently retreat after passing hero band
+        const retreat = g.timer > 5.5 ? -g.speedX * 1.35 : g.speedX;
+        g.x -= (dx * 0.35 + retreat * dt);
+        const amp = g.pattern === "swoop" ? 48 : 20;
+        const freq = g.pattern === "swoop" ? 2.6 : 1.7;
+        g.y = g.baseY + Math.sin(this.elapsed * freq + g.phase) * amp;
+      }
+    }
+
     // Cull off-screen entities
     this.roofs = this.roofs.filter((r) => r.x + r.w > -120);
     this.anchors = this.anchors.filter((a) => a.x > -80);
     this.obstacles = this.obstacles.filter((o) => o.x + o.w > -80);
+    this.bombs = this.bombs.filter((b) => !b.exploded && b.x > -60);
+    this.gliders = this.gliders.filter((g) => g.x > -100 && g.y < this.height + 80);
     this.tokens = this.tokens.filter((t) => !t.collected && t.x > -60);
 
     // Web projectile travel → attach into pendulum constraint
@@ -559,7 +735,6 @@ export class WebSlingerEngine {
         const handY = this.py + 8;
         const dist = Math.hypot(handX - this.webAnchorX, handY - this.webAnchorY);
         this.ropeLength = Math.max(105, Math.min(250, dist * 0.92));
-        // Give crisp upward lift on catch
         this.vy = Math.min(this.vy - 120, -140);
         this.spawnParticles(this.webAnchorX, this.webAnchorY, "#FFFFFF", 6);
       }
@@ -567,7 +742,7 @@ export class WebSlingerEngine {
 
     const prevBottom = this.py + HERO_H;
 
-    // Apply gravity + real pendulum rope-length constraint when attached
+    // STRICT MANUAL HOLD-TO-SWING: maintains the EXACT attached anchor with ZERO auto-switching!
     if (this.webState === "attached") {
       this.vy += this.cfg.gravity * 0.85 * dt;
       this.py += this.vy * dt;
@@ -579,34 +754,27 @@ export class WebSlingerEngine {
       const dist = Math.hypot(rx, ry);
 
       if (dist > this.ropeLength && dist > 1) {
-        // Pull back onto pendulum circle arc
-        const nx = rx / dist;
         const ny = ry / dist;
+        const nx = rx / dist;
         const newHy = this.webAnchorY + ny * this.ropeLength;
         this.py = newHy - 8;
 
-        // Remove outward radial velocity (preserve tangential swing momentum!)
+        // Preserve tangential momentum by canceling outward radial velocity
         const radialVel = this.vx * nx + this.vy * ny;
         if (radialVel > 0) {
           this.vy -= radialVel * ny;
         }
-        // Gentle pendulum lift boost for responsive forward swinging
         this.vy -= this.cfg.swingLift * 0.24 * dt;
       }
 
-      // Clamp upper viewport boundary
       if (this.py < 42) {
         this.py = 42;
         this.vy = Math.max(0, this.vy);
       }
 
-      // Automatically re-attach ahead if anchor swings far behind while still held
-      if (this.webAnchorX < this.px - 95) {
-        if (this.swingHeld) {
-          this.initiateWebShot();
-        } else {
-          this.releaseWeb(false);
-        }
+      // If anchor drifts far past the screen, gently detach without auto-firing a new web
+      if (this.webAnchorX < -40) {
+        this.releaseWeb(false);
       }
     } else {
       this.vy += this.cfg.gravity * dt;
@@ -632,33 +800,55 @@ export class WebSlingerEngine {
           this.landTimer = 0.12;
           this.spawnParticles(this.px + HERO_W / 2, r.y, "#F3F1EB", 4);
         }
-        if (this.webState === "attached" && !this.swingHeld) {
-          this.webState = "idle";
-        }
         break;
       }
     }
     if (!this.onGround && this.coyote > 0) this.coyote = Math.max(0, this.coyote - dt);
 
-    // Fall into chasm
     if (this.py > this.height + 60) {
       this.triggerGameOver();
       return;
     }
 
-    // Obstacle collision
+    // Player hitbox (forgiving per difficulty)
     const inset = this.cfg.hitboxInset;
     const hx1 = this.px + inset;
     const hy1 = this.py + inset;
     const hx2 = this.px + HERO_W - inset;
     const hy2 = this.py + HERO_H - inset;
+    const hcx = this.px + HERO_W / 2;
+    const hcy = this.py + HERO_H / 2;
 
+    // Obstacle collision
     for (const o of this.obstacles) {
-      const ox1 = o.x + inset * 0.6;
-      const oy1 = o.y + inset * 0.6;
-      const ox2 = o.x + o.w - inset * 0.6;
-      const oy2 = o.y + o.h - inset * 0.6;
-      if (hx2 > ox1 && hx1 < ox2 && hy2 > oy1 && hy1 < oy2) {
+      if (
+        hx2 > o.x + inset * 0.6 &&
+        hx1 < o.x + o.w - inset * 0.6 &&
+        hy2 > o.y + inset * 0.6 &&
+        hy1 < o.y + o.h - inset * 0.6
+      ) {
+        this.triggerGameOver();
+        return;
+      }
+    }
+
+    // Bomb collision
+    for (const b of this.bombs) {
+      if (b.exploded) continue;
+      if (Math.hypot(hcx - b.x, hcy - b.y) < b.r + Math.max(10, 16 - inset * 0.5)) {
+        b.exploded = true;
+        this.spawnExplosion(b.x, b.y);
+        this.spawnCallout("BOOM!", b.x, b.y - 24, "#ef4444");
+        this.triggerGameOver();
+        return;
+      }
+    }
+
+    // Active Goblin Glider collision
+    for (const g of this.gliders) {
+      if (g.disabled) continue;
+      if (Math.abs(hcx - g.x) < 28 - inset * 0.5 && Math.abs(hcy - g.y) < 22 - inset * 0.4) {
+        this.spawnExplosion(g.x, g.y, "#22c55e");
         this.triggerGameOver();
         return;
       }
@@ -667,7 +857,7 @@ export class WebSlingerEngine {
     // Collect tokens
     for (const t of this.tokens) {
       if (t.collected) continue;
-      if (Math.hypot(this.px + HERO_W / 2 - t.x, this.py + HERO_H / 2 - t.y) < 30) {
+      if (Math.hypot(hcx - t.x, hcy - t.y) < 30) {
         t.collected = true;
         this.tokenCount += 1;
         this.bonusScore += this.cfg.tokenValue;
@@ -676,7 +866,7 @@ export class WebSlingerEngine {
       }
     }
 
-    // Particles & callouts
+    // Particles, explosion rings & callouts
     for (const p of this.particles) {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
@@ -685,13 +875,19 @@ export class WebSlingerEngine {
     }
     this.particles = this.particles.filter((p) => p.life > 0);
 
+    for (const ring of this.rings) {
+      ring.life -= dt;
+      ring.r += (ring.maxR - ring.r) * 10 * dt;
+    }
+    this.rings = this.rings.filter((r) => r.life > 0);
+
     for (const c of this.callouts) {
       c.y -= 28 * dt;
       c.life -= dt;
     }
     this.callouts = this.callouts.filter((c) => c.life > 0);
 
-    this.ensureWorldSpawns();
+    this.ensureWorldSpawns(dt);
     this.emit(false);
   }
 
@@ -707,21 +903,18 @@ export class WebSlingerEngine {
       ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
     }
 
-    // Sky gradient
     const sky = ctx.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, colors.skyTop);
     sky.addColorStop(1, colors.skyBottom);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    // Stars
     ctx.fillStyle = colors.isLight ? "rgba(20,21,27,0.12)" : "rgba(243,241,235,0.65)";
     for (const st of this.stars) {
       const sx = (st.x - this.skyScroll + 1400) % 1400;
       if (sx <= w) ctx.fillRect(Math.round(sx), Math.round(st.y), st.r, st.r);
     }
 
-    // Clean circular crescent moon (fixed white L artifact)
     drawPixelMoon(
       ctx,
       w - 92,
@@ -731,18 +924,15 @@ export class WebSlingerEngine {
       colors.skyTop
     );
 
-    // Distant New York skyline parallax
     ctx.fillStyle = colors.isLight ? "rgba(20,21,27,0.09)" : "rgba(22,30,54,0.85)";
     for (let x = -Math.round(this.midScroll); x < w + 120; x += 60) {
       const bh = 110 + ((Math.abs(Math.floor(x / 60)) * 37) % 120);
       ctx.fillRect(x, h - bh - 40, 52, bh + 40);
-      if (Math.abs(x) % 180 === 0) {
-        ctx.fillRect(x + 24, h - bh - 68, 4, 28);
-      }
+      if (Math.abs(x) % 180 === 0) ctx.fillRect(x + 24, h - bh - 68, 4, 28);
     }
 
     // Overhead web anchor points
-    const activeTarget = this.phase === "playing" ? this.findBestAnchor() : null;
+    const activeTarget = this.phase === "playing" && this.webState === "idle" ? this.findBestAnchor() : null;
     for (const a of this.anchors) {
       const isTarget =
         (this.webState !== "idle" && Math.abs(a.x - this.webAnchorX) < 4) ||
@@ -750,7 +940,7 @@ export class WebSlingerEngine {
       drawWebAnchor(ctx, a.x, a.y, Boolean(isTarget), colors.accent, colors.accent2);
     }
 
-    // Rooftop platforms
+    // Rooftops
     for (const r of this.roofs) {
       ctx.fillStyle = colors.roofFill;
       ctx.fillRect(Math.round(r.x), Math.round(r.y), Math.round(r.w), h - Math.round(r.y) + 20);
@@ -772,9 +962,27 @@ export class WebSlingerEngine {
       }
     }
 
-    // Obstacles
+    // Obstacles & bombs
     for (const o of this.obstacles) {
       drawObstacleSprite(ctx, o.kind, o.x, o.y, o.w, o.h, this.elapsed, colors.accent, colors.accent2);
+    }
+    for (const b of this.bombs) {
+      if (!b.exploded) drawBombSprite(ctx, b.x, b.y, this.elapsed, colors.accent);
+    }
+
+    // Goblin Gliders
+    for (const g of this.gliders) {
+      drawGoblinGlider(ctx, g.x, g.y, this.elapsed, g.hp, g.hitFlash, g.disabled);
+    }
+
+    // Combat web projectiles
+    for (const pr of this.projectiles) {
+      ctx.save();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(Math.round(pr.x - 10), Math.round(pr.y - 2), 18, 4);
+      ctx.fillStyle = colors.accent2;
+      ctx.fillRect(Math.round(pr.x + 2), Math.round(pr.y - 4), 8, 8);
+      ctx.restore();
     }
 
     // Web recoil snap-back line
@@ -800,40 +1008,34 @@ export class WebSlingerEngine {
       const tipY = handY + (this.webAnchorY - handY) * prog;
 
       ctx.save();
-      // Main taut white web strand
       ctx.strokeStyle = colors.isLight ? "#14151b" : "#f3f1eb";
       ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(handX, handY);
       ctx.lineTo(tipX, tipY);
       ctx.stroke();
-
-      // Thin electric-blue highlight strand
       ctx.strokeStyle = colors.accent2;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(handX, handY + 1);
       ctx.lineTo(tipX, tipY + 1);
       ctx.stroke();
-
-      // Web tip splat
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(Math.round(tipX - 3), Math.round(tipY - 3), 6, 6);
       ctx.restore();
     }
 
-    // Hero animation state selection (all 8 distinct states)
+    // Hero animation state selection
     let pose: HeroPose = "idle";
     let tilt = 0;
     if (this.phase === "gameover" || this.hitTimer > 0) {
       pose = "hit";
     } else if (this.phase === "menu") {
       pose = Math.floor(this.elapsed * 2) % 2 === 0 ? "idle" : "run1";
-    } else if (this.webState === "shooting") {
+    } else if (this.webState === "shooting" || this.combatPoseTimer > 0) {
       pose = "shoot";
     } else if (this.webState === "attached") {
       pose = "swing";
-      // Dynamic rotation along swing rope angle
       const angle = Math.atan2(handY - this.webAnchorY, handX - this.webAnchorX);
       tilt = (angle - Math.PI / 2) * 0.45;
     } else if (!this.onGround) {
@@ -849,15 +1051,21 @@ export class WebSlingerEngine {
       this.px,
       this.py,
       pose,
-      {
-        red: colors.accent,
-        blue: colors.accent2,
-        ink: "#0b0c12",
-        eye: "#FFFFFF",
-        web: "#FFFFFF",
-      },
+      { red: colors.accent, blue: colors.accent2, ink: "#0b0c12", eye: "#FFFFFF", web: "#FFFFFF" },
       tilt
     );
+
+    // Explosion rings
+    for (const ring of this.rings) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ring.life / 0.35);
+      ctx.strokeStyle = ring.color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Particles
     for (const p of this.particles) {
@@ -867,7 +1075,7 @@ export class WebSlingerEngine {
     }
     ctx.globalAlpha = 1;
 
-    // Comic action word callouts (THWIP!, SWING!)
+    // Comic action callouts
     for (const c of this.callouts) {
       const alpha = Math.max(0, c.life / c.maxLife);
       ctx.save();
@@ -912,10 +1120,12 @@ export class WebSlingerEngine {
     }
 
     if (this.phase === "playing") {
-      if (e.code === "Space" || e.code === "ArrowUp") {
+      if ((e.code === "Space" || e.code === "ArrowUp") && !e.repeat) {
         this.triggerJump();
       } else if (e.code === "KeyW" && !e.repeat) {
         this.setSwingHold(true);
+      } else if ((e.code === "KeyF" || e.code === "KeyE") && !e.repeat) {
+        this.fireWebProjectile();
       }
     }
   };

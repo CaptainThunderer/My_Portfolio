@@ -23,6 +23,11 @@ export interface DifficultyConfig {
   tokenValue: number; // base points per token
   multiplier: number; // score multiplier
   protectorThreshold: number; // score required for EARTH-616 PROTECTOR UNLOCKED
+  bombChance: number; // probability of bomb spawn per cycle
+  gliderInterval: [number, number]; // min/max seconds between Goblin Glider spawns
+  gliderSpeed: number; // horizontal approach speed px/s
+  gliderHp: number; // projectile hits to disable glider
+  shootCooldown: number; // seconds between combat web shots
   accent: string;
   badgeText: string;
   features: string[];
@@ -50,6 +55,11 @@ export const DIFFICULTIES: Record<DifficultyId, DifficultyConfig> = {
     tokenValue: 25,
     multiplier: 1,
     protectorThreshold: 1000,
+    bombChance: 0.25,
+    gliderInterval: [8.5, 12],
+    gliderSpeed: 120,
+    gliderHp: 1,
+    shootCooldown: 0.25,
     accent: "#16a34a",
     badgeText: "EASY · 1×",
     features: [
@@ -79,6 +89,11 @@ export const DIFFICULTIES: Record<DifficultyId, DifficultyConfig> = {
     tokenValue: 25,
     multiplier: 1.5,
     protectorThreshold: 2000,
+    bombChance: 0.42,
+    gliderInterval: [5.5, 8.5],
+    gliderSpeed: 175,
+    gliderHp: 1,
+    shootCooldown: 0.36,
     accent: "#1676D2",
     badgeText: "MEDIUM · 1.5×",
     features: [
@@ -108,6 +123,11 @@ export const DIFFICULTIES: Record<DifficultyId, DifficultyConfig> = {
     tokenValue: 30,
     multiplier: 2.5,
     protectorThreshold: 3500,
+    bombChance: 0.58,
+    gliderInterval: [3.8, 6.2],
+    gliderSpeed: 235,
+    gliderHp: 2,
+    shootCooldown: 0.48,
     accent: "#E52B43",
     badgeText: "HARD · 2.5×",
     features: [
