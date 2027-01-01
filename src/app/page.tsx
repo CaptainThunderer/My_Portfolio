@@ -7,6 +7,7 @@ import { Intro } from "@/components/intro/Intro";
 import { Missions } from "@/components/missions/Missions";
 import { Origin } from "@/components/origin/Origin";
 import { Powers } from "@/components/powers/Powers";
+import { ResumeSection } from "@/components/resume/ResumeSection";
 
 export default function Home() {
   return (
@@ -19,6 +20,7 @@ export default function Home() {
       <Timeline />
       <Achievements />
       <Certifications />
+      <ResumeSection />
       <Contact />
     </>
   );

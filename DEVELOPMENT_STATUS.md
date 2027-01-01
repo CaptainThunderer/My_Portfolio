@@ -2,63 +2,65 @@
 
 Tracks implemented work, open items, verification results, and next milestones.
 
-## Implemented
+## Git Baseline (Phase 1)
 
-- Full audit of existing Next.js 16 foundation and public `CaptainThunderer` GitHub repositories.
-- Design token system (`src/styles/tokens.css`) for **EARTH-616** (default), **EARTH-42**, and **EARTH-1610**.
-- Typography upgraded with Google Fonts (`Space Grotesk`, `Inter`, `Bangers`).
-- Zero-flash pre-hydration script for theme persistence and intro gate.
-- Multi-stage skippable Dev-Verse Intro (`Skip Intro` button + `Escape` key, reduced-motion safe, no fake percentage).
-- Responsive Navbar with mobile drawer and Multiverse Theme Switcher dropdown.
-- Hero section with clean portrait placeholder, primary CTAs, and social links (phone number excluded).
-- Origin Story & Education panel (SNIST B.Tech CSE Data Science, CGPA 8.8; earlier education).
-- Categorized Superpowers / Skills section (no fabricated proficiency percentages).
-- Mission Archive featuring **NEUROVERSE** (PyPI Core `v3.0.0`, distinct from Project Guardian Agent Skill `v1.2.1`) and **AI SUITE** (JARVIS/FRIDAY/EDITH, 2× First Prize), plus **SMARTZERO**, **EVENTOS**, and **RAILMIND AI** (prototype).
-- Legacy excluded project completely removed from codebase and data.
-- Original theme-aware SVG architectural visuals (`ProjectArtwork.tsx`) for all 5 missions.
-- Statically generated project detail pages (`/projects/[slug]`) with Problem, Solution, Capabilities, Architecture, Tech Stack, Status, and verified links.
-- Experience Timeline (BUILDIT Technologies, South Central Railway, Cognifyz Technologies).
-- Leadership & Achievements section highlighting RoboVeda '26 (₹25,000) and Avinya '26 (₹5,000).
-- Certifications section (6 credentials, verified Smart Interviews link).
-- Contact section + hardened API route (input validation, honeypot, in-memory rate-limiting readiness, honest HTTP `501` while email adapter is unconfigured).
-- Branded Footer, dynamic Open Graph image (`opengraph-image.tsx`), `robots.ts`, and `sitemap.ts`.
-- Six signature interactions: comic panels/halftone, parallax & GSAP ScrollTrigger, spider-web cursor/click burst, multiverse theme switcher, glitch typography, and 3D tilt cards.
+- Initialized `main` branch and pushed baseline to `https://github.com/CaptainThunderer/My_Portfolio.git` (`origin/main`).
+- Verified remote commit hash: **`e6c308bbd432ae0311f0cf34ed3092f8dfe73709`**.
+- Zero secrets, `.env` files, `node_modules`, or build artifacts committed.
 
-## Visual Browser QA Results (2027-01-01)
+## Implemented Upgrades (Phases 2–6)
 
-Tested live on `http://localhost:3000` across **Desktop (`1440×900`)**, **Tablet (`768×1024`)**, and **Mobile (`390×844`)**:
+- **Spider-Verse 3D Hero (`src/components/hero/Hero.tsx`, `src/components/hero/HeroPortrait3D.tsx`)**:
+  - Rotating 3D portrait panel with `perspective(1200px) rotateX/rotateY` mouse tracking and specular glare.
+  - Layered offset red/cyan comic frames with depth transforms (`translateZ`).
+  - Dynamic rotated masking tape accents (bottom-left adjusted after QA so `ID // SPG-616` stays unobstructed).
+  - Personality-driven speech bubble (`"Working systems beat slide-deck demos every time."`).
+  - Key metric strip (`PYPI CORE v3.0.0`, `2× 1st Prize`, `CGPA 8.8 / 10`), stylized geometric portrait placeholder ready for `public/images/`.
+- **Interactions & Animations**:
+  - Scroll-linked gradient reading progress bar (`src/components/navigation/ScrollProgress.tsx`) under navbar.
+  - Tightened GSAP ScrollTrigger `ScrollReveal` timing (`top 95%`, `0.45s`).
+  - Interactive category filter tabs in Mission Archive (`All`, `Flagship`, `AI & Data`, `Backend & Full-Stack`).
+- **Expanded & Reconciled Project Archive (9 Projects, `src/data/projects.ts`)**:
+  - **NEUROVERSE** (Flagship, PyPI Core `v3.0.0`, distinct from Project Guardian Agent Skill `v1.2.1`)
+  - **AI SUITE** (Flagship, JARVIS · FRIDAY · EDITH, 2× Hackathon First Prize; private repo URLs kept hidden)
+  - **TRUTHLENS AI** (BUILDIT internship project, verified public repo)
+  - **SMARTSYNC INVENTORY** (Verified public repo)
+  - **GLOBAL SALES ANALYTICS** (Verified public repo)
+  - **AGRISENSE AI** (Soil Doctor, Crop Advisor, Yield Calculator — Flask, Supabase)
+  - **SMARTZERO** (Reconciled directly against verified README at `CaptainThunderer/SmartZero`: AI-powered interactive DSA learning platform)
+  - **EVENTOS** (Collaborative Flutter/Serverpod 4 fork, 5 merged PRs)
+  - **RAILMIND AI** (Working prototype, in development)
+  - Original theme-aware SVG architectural artwork (`ProjectArtwork.tsx`) for all 9 projects.
+- **Dedicated Resume Section (`src/components/resume/ResumeSection.tsx`)**:
+  - Formatted public CV preview (phone number redacted).
+  - Working `Print / Save PDF` button with `@media print` stylesheet rules in `globals.css`.
+  - Honest `Download PDF (soon)` slot ready for a redacted PDF in `public/resume/`.
+- **Contact Email Integration (`src/lib/email.ts`, `.env.example`)**:
+  - Real server-side **Resend** API integration via native `fetch` (zero extra dependencies).
+  - Returns `false` honestly (HTTP `501`) when `EMAIL_PROVIDER=resend`, `EMAIL_API_KEY`, and `CONTACT_TO_EMAIL` are not configured.
 
-| Area | Status | Notes |
+## Final Visual Browser QA Results (Phase 7)
+
+Tested live on `http://localhost:3000`:
+
+| Area | Status | Details |
 | :--- | :--- | :--- |
-| Dev-Verse Intro & Skip Intro | **PASS** | Renders cleanly with no underlying content flash; `Skip Intro` dismisses overlay immediately; `sessionStorage` prevents replay in same session. |
-| Desktop Layout (`1440×900`) | **PASS** | All sections aligned with strong contrast; `0` horizontal overflow (`1424.8px <= 1440px`); `Space Grotesk`, `Inter`, and `Bangers` loaded HTTP 200. |
-| Multiverse Themes | **PASS** | Switched `EARTH-616` (`616`), `EARTH-42` (`42`), and `EARTH-1610` (`1610`); palettes updated visibly and `localStorage` persisted across reload. |
-| Scroll Animations, Tilt & Cursor | **PASS** | All sections revealed to `opacity: 1`; 3D tilt transformed smoothly on hover; custom cursor reticle tracked without blocking clicks. |
-| Tablet (`768×1024`) & Mobile (`390×844`) | **PASS** | `0` horizontal overflow on both; mobile drawer opens/closes cleanly and navigates to section anchors. |
-| All 5 Project Detail Pages | **PASS** | `/projects/neuroverse`, `/projects/ai-suite`, `/projects/smartzero`, `/projects/eventos`, `/projects/railmind-ai` all returned HTTP 200 with `0` overflow and full content + SVG artwork. |
-| Keyboard Navigation & Links | **PASS** | `Skip to content` revealed on `Tab` and focused `#main`; clear focus outlines; social links verified; `Download Resume (soon)` honestly non-clickable until PDF is provided. |
-| Contact Form Validation & API | **PASS** | Empty/invalid submits returned HTTP `422` with clear message; valid test submit returned HTTP `501` honestly stating email delivery is not configured and the message was **not** sent. |
-| Console & Network Cleanliness | **PASS** | Zero console errors, zero React/hydration warnings, zero unexpected `404`/`500` requests. |
+| Dev-Verse Intro & Skip Intro | **PASS** | Renders cleanly with zero underlying content flash; `Skip Intro` dismisses immediately; `sessionStorage` prevents replay. |
+| Spider-Verse 3D Hero (`1440×900`) | **PASS** | Layered red/cyan frames, tape accents, speech bubble, metric strip, and 3D mouse tilt verified across all corners (`rotateX/rotateY` ±5°). |
+| Scroll Progress Bar & 3 Themes | **PASS** | Bar tracks scroll smoothly (`0px -> 1419.62px`). `EARTH-616`, `EARTH-42`, and `EARTH-1610` update cleanly. |
+| Filterable Mission Archive & 9 Routes | **PASS** | Filter counts verified (`9`, `2`, `3`, `4`); all 9 `/projects/[slug]` routes returned HTTP 200 with `0` overflow. |
+| Resume Section | **PASS** | Displays redacted public CV sheet, `Print / Save PDF` enabled, honest `Download PDF (soon)`. |
+| Contact Form (`422` & `501`) | **PASS** | Empty/invalid returns HTTP `422`; valid test submit returns HTTP `501` honestly stating email is not configured. |
+| Responsive Overflow (`1440`, `768`, `390`) | **PASS** | `0` horizontal overflow on Desktop (`1424.8px`), Tablet (`752.8px`), Mobile (`375.2px`). Mobile menu includes `Resume` and closes cleanly. |
+| Console & Network | **PASS** | `0` console errors, `0` hydration/React warnings, `0` unexpected 404/500 responses. |
 
-### QA Fixes Applied
+### Post-QA Fix Applied
 
-- **Tightened `ScrollReveal` timing** in `src/components/effects/ScrollEffects.tsx`: reduced trigger offset from `top 88%` to `top 95%`, travel distance from `22px` to `16px`, and duration from `0.65s` to `0.45s` so direct anchor/hash jumps settle quickly without catching headings mid-fade.
+- Repositioned bottom-left masking tape in `src/components/hero/HeroPortrait3D.tsx` (`-bottom-5 -left-6 h-6 w-16 rotate-[-26deg]`) so it frames the corner cleanly without overlapping `ID // SPG-616`.
 
-## Pending / Needs User Input
+## Remaining Setup / Credentials Needed (No Code Blockers)
 
-- **Actual Portrait**: Drop a photo into `public/images/` and update `profile.portrait` in `src/data/profile.ts`.
-- **Redacted Public Resume PDF**: Place a phone-number-redacted PDF in `public/resume/` and update `profile.resumeUrl` in `src/data/profile.ts`.
-- **Real Project Screenshots**: Replace placeholder SVG artwork with screenshots in `public/images/` when available.
-- **Email Provider Adapter**: Wire `src/lib/email.ts` (e.g., Resend / SendGrid) and set `EMAIL_*` env vars to enable live contact form delivery.
-- **SmartZero Clarification**: Handoff describes Hackwave 2.0 assessment platform backend, while public GitHub repo `CaptainThunderer/SmartZero` describes an AI-powered interactive DSA learning platform. Confirm whether both refer to the same project or different iterations.
-- **Git Initialization & First Push**: Waiting for explicit user approval before initializing `.git`, setting remote to `https://github.com/CaptainThunderer/My_Portfolio.git`, committing, or pushing.
-
-## Known Notes
-
-- Private repositories (`AI_SUITE`, `AI_Suite-Website`) are intentionally **not** linked publicly.
-- `RailMind AI` is clearly labeled as a working prototype under development.
-- Rate limiting in `src/app/api/contact/route.ts` is in-memory (single-instance readiness); swap for a distributed store in multi-instance production.
-
-## Validation Commands
-
-Re-run after QA fixes: `npm run typecheck`, `npm run lint`, `npm run build`.
+1. **Real Portrait**: Add photo to `public/images/` and set `profile.portrait` in `src/data/profile.ts`.
+2. **Redacted Public Resume PDF**: Add PDF to `public/resume/` and set `profile.resumeUrl` in `src/data/profile.ts`.
+3. **Email Provider Credentials**: Set `EMAIL_PROVIDER=resend`, `EMAIL_API_KEY`, `CONTACT_TO_EMAIL`, and optional `CONTACT_FROM_EMAIL` in `.env.local` (or hosting env vars).
+4. **Second Git Commit/Push**: All Phase 2–7 changes remain uncommitted locally awaiting your approval.

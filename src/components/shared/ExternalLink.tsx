@@ -7,6 +7,7 @@ export function ExternalLink({
   variant = "default",
   icon,
   showArrow = true,
+  download,
   className = "",
 }: {
   href: string | null;
@@ -14,6 +15,7 @@ export function ExternalLink({
   variant?: "default" | "primary" | "ghost";
   icon?: ReactNode;
   showArrow?: boolean;
+  download?: boolean | string;
   className?: string;
 }) {
   const variantClass =
@@ -33,6 +35,7 @@ export function ExternalLink({
     <a
       className={`${variantClass} ${className}`}
       href={href}
+      {...(download ? { download } : {})}
       {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {icon}
