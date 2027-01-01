@@ -1,0 +1,74 @@
+:root {
+  /* Core brand palette */
+  --red: #e52b43;
+  --black: #101116;
+  --blue: #1676d2;
+  --white: #f3f1eb;
+
+  /* Active theme tokens — default EARTH-616 */
+  --bg: #101116;
+  --bg-elevated: #161821;
+  --bg-card: #14161f;
+  --bg-soft: #1d202b;
+  --fg: #f3f1eb;
+  --fg-muted: #b9bcc8;
+  --border: rgba(243, 241, 235, 0.22);
+  --border-strong: #f3f1eb;
+  --accent: #e52b43;
+  --accent-contrast: #ffffff;
+  --accent-2: #1676d2;
+  --accent-2-soft: rgba(22, 118, 210, 0.16);
+  --accent-soft: rgba(229, 43, 67, 0.16);
+  --glow-1: rgba(229, 43, 67, 0.35);
+  --glow-2: rgba(22, 118, 210, 0.32);
+  --shadow-color: #e52b43;
+  --halftone-dot: rgba(22, 118, 210, 0.34);
+  --grid-line: rgba(243, 241, 235, 0.045);
+  --header-bg: rgba(16, 17, 22, 0.88);
+}
+
+/* EARTH-42 — Dark crimson and black */
+:root[data-theme="42"] {
+  --bg: #080507;
+  --bg-elevated: #13090d;
+  --bg-card: #11080c;
+  --bg-soft: #1e0e14;
+  --fg: #f3ebe8;
+  --fg-muted: #c2aeb3;
+  --border: rgba(243, 235, 232, 0.18);
+  --border-strong: #f0d7dc;
+  --accent: #b81d38;
+  --accent-contrast: #ffffff;
+  --accent-2: #ff4d6d;
+  --accent-2-soft: rgba(255, 77, 109, 0.15);
+  --accent-soft: rgba(184, 29, 56, 0.2);
+  --glow-1: rgba(184, 29, 56, 0.42);
+  --glow-2: rgba(255, 77, 109, 0.28);
+  --shadow-color: #8f142b;
+  --halftone-dot: rgba(184, 29, 56, 0.38);
+  --grid-line: rgba(255, 77, 109, 0.055);
+  --header-bg: rgba(8, 5, 7, 0.9);
+}
+
+/* EARTH-1610 — Purple and red */
+:root[data-theme="1610"] {
+  --bg: #110b1f;
+  --bg-elevated: #1a1130;
+  --bg-card: #170f2b;
+  --bg-soft: #241842;
+  --fg: #f5f1fa;
+  --fg-muted: #c6bad9;
+  --border: rgba(245, 241, 250, 0.2);
+  --border-strong: #f0e6ff;
+  --accent: #e52b43;
+  --accent-contrast: #ffffff;
+  --accent-2: #9b5de5;
+  --accent-2-soft: rgba(155, 93, 229, 0.18);
+  --accent-soft: rgba(229, 43, 67, 0.16);
+  --glow-1: rgba(229, 43, 67, 0.35);
+  --glow-2: rgba(155, 93, 229, 0.36);
+  --shadow-color: #9b5de5;
+  --halftone-dot: rgba(155, 93, 229, 0.38);
+  --grid-line: rgba(155, 93, 229, 0.06);
+  --header-bg: rgba(17, 11, 31, 0.88);
+}

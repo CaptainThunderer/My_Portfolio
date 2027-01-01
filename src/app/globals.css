@@ -1,0 +1,230 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
+/* Pre-hydration intro cover control: prevents flash when intro is eligible */
+html[data-intro="pending"] #site-shell {
+  visibility: hidden;
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-bangers), Impact, "Arial Narrow Bold", sans-serif;
+    letter-spacing: 0.045em;
+    line-height: 1.02;
+    text-transform: uppercase;
+  }
+
+  .font-heading {
+    font-family: var(--font-space-grotesk), system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .display {
+    font-family: var(--font-bangers), Impact, "Arial Narrow Bold", sans-serif;
+    letter-spacing: 0.045em;
+    line-height: 1.02;
+    text-transform: uppercase;
+  }
+
+  .comic-panel {
+    background: var(--bg-card);
+    border: 2.5px solid var(--border-strong);
+    box-shadow: 6px 6px 0 var(--shadow-color);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  }
+
+  .comic-panel:hover {
+    box-shadow: 8px 8px 0 var(--shadow-color), 0 0 28px -8px var(--glow-2);
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 2.5px solid var(--border-strong);
+    box-shadow: 6px 6px 0 var(--shadow-color);
+  }
+
+  .comic-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-space-grotesk), system-ui, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    border: 1.5px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--fg);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--fg);
+    padding: 0.65rem 1.2rem;
+    font-family: var(--font-space-grotesk), system-ui, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    box-shadow: 4px 4px 0 var(--shadow-color);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    cursor: pointer;
+  }
+
+  .btn:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--shadow-color);
+    border-color: var(--accent);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--shadow-color);
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--border-strong);
+    box-shadow: 4px 4px 0 var(--accent-2);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 6px 6px 0 var(--accent-2), 0 0 24px -6px var(--glow-1);
+    border-color: var(--fg);
+  }
+
+  .btn-ghost {
+    border: 1.5px solid var(--border);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--accent-2-soft);
+    border-color: var(--accent-2);
+    box-shadow: none;
+    transform: translateY(-1px);
+  }
+
+  .halftone {
+    background-image: radial-gradient(var(--halftone-dot) 1.3px, transparent 1.6px);
+    background-size: 16px 16px;
+  }
+
+  .halftone-subtle {
+    background-image: radial-gradient(var(--halftone-dot) 1px, transparent 1.4px);
+    background-size: 18px 18px;
+    opacity: 0.5;
+  }
+
+  .comic-grid {
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .action-lines {
+    background: repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      color-mix(in srgb, var(--accent) 8%, transparent) 0deg 2deg,
+      transparent 2deg 14deg
+    );
+  }
+
+  .glitch-text {
+    position: relative;
+    text-shadow: 2.5px 0 var(--accent), -2.5px 0 var(--accent-2);
+  }
+
+  .glitch {
+    position: relative;
+    text-shadow: 2.5px 0 var(--accent), -2.5px 0 var(--accent-2);
+  }
+
+  .glitch-hover:hover {
+    animation: glitch-shift 0.34s steps(2, end) both;
+  }
+}
+
+@keyframes glitch-shift {
+  0% {
+    text-shadow: 3px 0 var(--accent), -3px 0 var(--accent-2);
+    transform: translate(0, 0);
+  }
+  25% {
+    text-shadow: -3px 1px var(--accent), 3px -1px var(--accent-2);
+    transform: translate(-1px, 1px);
+  }
+  50% {
+    text-shadow: 2px -1px var(--accent-2), -2px 1px var(--accent);
+    transform: translate(1px, -1px);
+  }
+  75% {
+    text-shadow: -2px 0 var(--accent), 2px 0 var(--accent-2);
+    transform: translate(0, 0);
+  }
+  100% {
+    text-shadow: 2.5px 0 var(--accent), -2.5px 0 var(--accent-2);
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes pulse-ring {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -1,0 +1,68 @@
+import type { SkillGroup } from "@/types";
+
+export const skills: SkillGroup[] = [
+  {
+    category: "Programming",
+    icon: "code",
+    description: "Core languages used across systems, backend services, mobile, web, and data workflows.",
+    skills: ["Python", "C", "Java", "Dart", "JavaScript", "TypeScript", "SQL"],
+  },
+  {
+    category: "Backend & Web",
+    icon: "server",
+    description: "Frameworks and runtimes for building APIs, full-stack web apps, and cross-platform clients.",
+    skills: [
+      "FastAPI",
+      "Flask",
+      "Django",
+      "Node.js",
+      "Serverpod",
+      "Flutter",
+      "React",
+      "Next.js",
+      "HTML",
+      "CSS",
+    ],
+  },
+  {
+    category: "AI & Data",
+    icon: "brain",
+    description: "Machine learning, computer vision, data analysis, and visualization stack.",
+    skills: [
+      "Scikit-learn",
+      "TensorFlow",
+      "PyTorch",
+      "OpenCV",
+      "ONNX",
+      "Pandas",
+      "NumPy",
+      "Matplotlib",
+      "Seaborn",
+      "Power BI",
+      "Excel",
+    ],
+  },
+  {
+    category: "Databases & Tools",
+    icon: "database",
+    description: "Relational/document stores, ORM layers, version control, containers, and automation.",
+    skills: [
+      "PostgreSQL",
+      "MySQL",
+      "MongoDB",
+      "Supabase",
+      "SQLAlchemy",
+      "Git",
+      "GitHub",
+      "Docker",
+      "n8n",
+      "Streamlit",
+    ],
+  },
+  {
+    category: "Additional Specialized",
+    icon: "wrench",
+    description: "Specialized tooling powering static analysis, desktop UI, local LLMs, and offline speech.",
+    skills: ["Tree-sitter", "PySide6", "Ollama", "Vosk"],
+  },
+];
