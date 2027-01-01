@@ -80,7 +80,9 @@ Themes persist in `localStorage` and are applied before React hydration via an i
 7. **Experience Timeline (`CH.04`)** — BUILDIT Technologies, South Central Railway, and Cognifyz Technologies.
 8. **Leadership & Achievements (`CH.05`)** — RoboVeda '26 First Prize (`₹25,000`), Avinya '26 First Prize (`₹5,000`), SmartED, The Infinitix Club, Sreenidhi HackFest '26, and TechNidhi '26.
 9. **Certifications (`CH.06`)** — Six credentials, including the verified Smart Interviews certificate.
-10. **Resume (`CH.07`)** — Printable public CV preview (phone number redacted) with `@media print` styling. Local PDF assets under `public/resume/*.pdf` are gitignored so private copies are never published accidentally.
+10. **Resume (`CH.07`)** — Two distinct actions:
+    - **`DOWNLOAD MY RESUME`**: Directly downloads `/resume/Sai_Phaneendhra_Gaddam_Resume.pdf` on desktop and mobile.
+    - **`PRINT / SAVE PDF`**: Prints/saves the formatted on-page portfolio CV (with navigation, decorations, and interactive controls hidden via `@media print`).
 11. **WEB-SLINGER Arcade (`/arcade`)** — Standalone pixel-art rooftop-swinging arcade game accessible directly from the navbar.
 12. **Contact (`CH.08`)** — Validated form with honeypot, in-memory rate-limiting readiness, and server-side **Resend** email provider adapter. Returns HTTP `501` honestly when unconfigured.
 

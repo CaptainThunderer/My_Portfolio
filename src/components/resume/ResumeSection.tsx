@@ -14,31 +14,32 @@ export function ResumeSection() {
       id="resume"
       eyebrow="Chapter 07 // Public Curriculum Vitae"
       title="Resume"
-      subtitle="Structured public summary redacted of private phone details. Print or save as PDF directly, or link a PDF in public/resume/."
+      subtitle="Download the original resume PDF or print/save the formatted portfolio CV below."
     >
       {/* Controls */}
       <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="inline-flex items-center gap-2 border border-(--accent-2)/60 bg-(--accent-2-soft) px-3 py-1.5 text-xs text-(--fg)">
           <ShieldCheck size={15} className="text-(--accent-2)" aria-hidden />
-          <span>Public preview redacts phone number · PDF downloads directly</span>
+          <span>On-page CV omits personal phone number</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="btn btn-primary"
-          >
-            <Printer size={15} aria-hidden />
-            <span>Print / Save PDF</span>
-          </button>
           <ExternalLink
             href={profile.resumeUrl}
-            label="Download PDF"
+            label="Download My Resume"
+            variant="primary"
             download="Sai_Phaneendhra_Gaddam_Resume.pdf"
             icon={<Download size={15} aria-hidden />}
             showArrow={false}
           />
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="btn"
+          >
+            <Printer size={15} aria-hidden />
+            <span>Print / Save PDF</span>
+          </button>
         </div>
       </div>
 
