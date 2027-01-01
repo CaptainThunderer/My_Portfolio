@@ -40,8 +40,8 @@ export const profile: Profile = {
     "Data science & applied ML",
     "Desktop & full-stack software",
   ],
-  portrait: null,
-  resumeUrl: null,
+  portrait: "/images/profile.portrait.jpg",
+  resumeUrl: "/resume/Sai_Phaneendhra_Gaddam_Resume.pdf",
   links: {
     github: "https://github.com/CaptainThunderer",
     linkedin: "https://www.linkedin.com/in/sai-phaneendhra-a209b1339",
